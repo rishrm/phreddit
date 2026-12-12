@@ -6,7 +6,7 @@ import {
   resolveSeedInputs
 } from "../utils/seedConfig.js";
 
-test("local seed mode accepts the assignment's three command-line arguments", () => {
+test("the local seed accepts an email, display name, and password on the command line", () => {
   const inputs = resolveSeedInputs({
     args: ["admin@example.com", "admin", "LocalPassword123!"],
     env: {},

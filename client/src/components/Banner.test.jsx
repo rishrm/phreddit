@@ -7,7 +7,7 @@ import Banner from "./Banner.jsx";
 describe("Banner", () => {
   afterEach(cleanup);
 
-  it("shows assignment-required disabled guest controls", () => {
+  it("disables profile and post creation for guests while keeping login and registration available", () => {
     render(
       <MemoryRouter>
         <Banner user={null} onLogout={vi.fn()} />

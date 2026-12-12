@@ -1,6 +1,12 @@
 # Changelog
 
-## Cursor pagination pass
+## Dependencies and sessions
+
+- Updated the MongoDB driver, Mongoose and connect-mongo together. Query updates now explicitly return the document after the write.
+- Updated Express, Socket.IO, React Router, DOMPurify and the build and test tools. The dependency tree now resolves a patched version of `qs` without an override.
+- Added checks for Markdown rendering, image privacy settings and restoring a signed-in account after a page reload.
+
+## Cursor pagination
 - Replaced client-facing page offsets with versioned, opaque keyset cursors across Newest, Oldest, and Active listings, including deterministic `_id` tie-breaks and nullable activity timestamps.
 - Bound cursors to sort, filters, search, viewer membership priority, and joined-community state; malformed or cross-listing cursors return a stable `400` contract.
 - Preserved joined-community-first ordering across cursor boundaries, stabilized traversal under concurrent inserts, and retained `page` only as a deprecated rolling-deploy fallback.
@@ -10,13 +16,13 @@
 - Fixed comment sorting reassigning descendants to the wrong parent after sibling replies changed order; added a regression for Newest and Top.
 - Overrode transitive `qs` to upstream 6.16.0 to resolve GHSA-x5fp-wj9c-mxmx and GHSA-4mjr-xmp4-gh2g while Express still requests an affected minor range.
 
-## Final production pass
+## Discovery and moderation
 - Added weighted cross-entity discovery for communities, public users, and link flairs alongside the existing indexed post/comment search, with safe bounded projections and browser-level coverage.
 - Added filterable moderation resolution history, preserving evidence, resolver identity, timestamps, and optional notes after reported content is deleted.
 - Marked every API response `private, no-store`, added validated request correlation IDs and structured 500 logging, and made the deployment health check fail closed when MongoDB is unavailable.
 - Avoided read-only guest sessions, equalized missing-user and bad-password bcrypt work, narrowed session/user queries, and removed internal fields and comment-id arrays from listing payloads.
 - Lazy-loaded routed pages and added a root render recovery boundary. The measured initial build payload fell from 357.3 kB (112.3 kB gzip) to 199.2 kB (65.7 kB gzip).
-- Restored the assignment-required disabled Guest/Create Post banner controls and exact three-argument local seed mode without weakening remote database reset guards.
+- Disabled the profile and Create Post buttons for guests and restored the local seed shorthand.
 - Expanded the matrix to 97 tests and updated CI dependency policy to track safe minor/patch releases while intentionally deferring framework/database majors.
 
 ## Security
@@ -56,12 +62,12 @@
 - Toast notifications with success/error tones and proper ARIA live regions.
 - Focus-trapped ConfirmDialog replaces `window.confirm`; moderation resolutions accept an optional note; profile tabs implement keyboard navigation.
 - Public user profile page; usernames link throughout the app.
-- Assignment-aligned registration/login, post excerpts, post timestamps, dedicated comment/reply pages, and admin profile defaults.
+- Updated registration, login, post excerpts, timestamps, comment and reply pages, and the default admin profile view.
 
 ## Testing & CI
 - Integration regression coverage includes registration/login, authorization negatives, vote math, multi-thread Active sorting, cross-page membership ordering, profile privacy, and cascade reputation repair.
 - Client unit tests (Vitest + React Testing Library) cover utilities, sorting semantics, listing excerpts, dialog keyboard behavior, and CSRF bootstrap/refresh/logout handling.
-- Playwright covers the assignment register/login flow, dedicated New Comment page, two-user vote lifecycle, two-browser realtime invalidation, and mobile keyboard/overflow behavior.
+- Playwright covers registration and login, the New Comment page, voting with two accounts, live updates in two browsers, and mobile keyboard navigation.
 - GitHub Actions CI: dependency audits, lint + unit + build, and integration/e2e jobs against a MongoDB replica set with diagnostics uploaded on browser failures.
 - GitHub's repository-level CodeQL default setup scans JavaScript and workflow data flows without duplicating configuration in this repository.
 - Production API and authentication budgets use `express-rate-limit`, allowing CodeQL to verify the app-level denial-of-service guard across every route.

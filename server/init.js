@@ -103,7 +103,7 @@ async function main() {
   if (!emailArg || !displayNameArg || !password || !demoPassword) {
     console.error(
       "Usage (recommended): ADMIN_PASSWORD=<password> DEMO_PASSWORD=<password> CONFIRM_DATABASE_RESET=<database> node init.js <adminEmail> <adminDisplayName>\n" +
-      "Local assignment mode: node init.js <adminEmail> <adminDisplayName> <adminPassword>"
+      "Local shorthand: node init.js <adminEmail> <adminDisplayName> <adminPassword>"
     );
     process.exit(1);
   }
