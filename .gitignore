@@ -93,7 +93,7 @@ playwright-report/
 # Local packaged archives
 *.zip
 
-# Local spreadsheets and grading/export artifacts
+# Local spreadsheet exports
 *.xlsx
 *.xls
 

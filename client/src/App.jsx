@@ -168,7 +168,7 @@ export default function App() {
       setBootstrapState({
         phase: "error",
         error: didTimeout
-          ? "The demo server did not respond within a minute."
+          ? "The connection timed out after a minute. Please try again."
           : "The server could not be reached. Check your connection and try again."
       });
     } finally {

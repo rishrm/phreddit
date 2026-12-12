@@ -106,7 +106,7 @@ Server (`server/.env`):
 | `SESSION_SECRET` | Session signing secret (set a long random value) | dev fallback |
 | `CLIENT_ORIGIN` | Comma-separated allowed CORS origins | localhost:5173 |
 | `ADMIN_EMAIL` | Existing administrator to verify at startup (never auto-promotes) | unset |
-| `ADMIN_PASSWORD`, `DEMO_PASSWORD` | Required only by the destructive demo-data seed; never logged | unset |
+| `ADMIN_PASSWORD`, `DEMO_PASSWORD` | Passwords for the administrator and sample accounts when seeding a database | unset |
 | `CONFIRM_DATABASE_RESET` | Database name required to authorize the destructive seed | unset |
 | `SESSION_COOKIE_SAMESITE` | Cookie same-site policy; Vercel proxy deployments use `lax` | `lax` |
 | `SESSION_COOKIE_SECURE` | `true` in production (HTTPS) | `false` |

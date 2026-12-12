@@ -42,9 +42,9 @@ test("database reset confirmation is implicit only for the default local databas
     databaseName: "important"
   }), false);
   assert.equal(databaseResetIsConfirmed({
-    mongoUri: "mongodb+srv://cluster.example/portfolio",
-    databaseName: "portfolio",
-    confirmation: "portfolio"
+    mongoUri: "mongodb+srv://cluster.example/forum",
+    databaseName: "forum",
+    confirmation: "forum"
   }), true);
 });
 

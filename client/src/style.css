@@ -427,10 +427,6 @@ form label,
   background: var(--accent-dark);
 }
 
-.bootstrap-detail {
-  font-size: 13px;
-}
-
 .bootstrap-spinner {
   width: 32px;
   height: 32px;

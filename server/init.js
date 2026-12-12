@@ -128,7 +128,7 @@ async function main() {
     demoPassword.length > PASSWORD_MAX_LENGTH
   ) {
     console.error(
-      `Demo password must be ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} characters.`
+      `Sample account password must be ${PASSWORD_MIN_LENGTH}-${PASSWORD_MAX_LENGTH} characters.`
     );
     process.exit(1);
   }
@@ -255,7 +255,7 @@ async function main() {
     views: 24
   });
 
-  const portfolioPost = await createPost({
+  const designPost = await createPost({
     title: "Polished a community forum dashboard",
     content: "I added search, reputation-aware voting, and a profile page that collects user activity.",
     community: designReview,
@@ -274,7 +274,7 @@ async function main() {
   });
 
   const deployComment = await createComment({
-    content: "Managed platforms are hard to beat for demos because setup is quick.",
+    content: "I use a managed service so I can roll back a release without logging into a server.",
     post: deployPost,
     commentedBy: jamie
   });
@@ -288,7 +288,7 @@ async function main() {
 
   await createComment({
     content: "The profile page makes the app feel much easier to navigate.",
-    post: portfolioPost,
+    post: designPost,
     commentedBy: alex
   });
 
@@ -300,12 +300,12 @@ async function main() {
 
   await User.findByIdAndUpdate(admin._id, {
     $set: {
-      savedPosts: [portfolioPost._id, deployPost._id]
+      savedPosts: [designPost._id, deployPost._id]
     }
   });
 
   console.log(`Initialized ${databaseName} with admin user ${admin.email}.`);
-  console.log("Created demo users alex@example.com, jamie@example.com, and taylor@example.com.");
+  console.log("Created sample accounts for alex@example.com, jamie@example.com, and taylor@example.com.");
   await mongoose.disconnect();
 }
 

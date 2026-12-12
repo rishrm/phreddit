@@ -1,13 +1,11 @@
 const CONTENT = {
   connecting: {
     title: "Starting Phreddit",
-    description: "Checking your session and loading the latest discussions."
+    description: "Checking your session."
   },
   waking: {
-    title: "Waking the demo server",
-    description:
-      "The demo server was idle. Its first request can take up to a minute.",
-    detail: "Once it wakes, the rest of your visit will be fast."
+    title: "Still connecting",
+    description: "This is taking longer than usual. Please give it a moment."
   },
   error: {
     title: "Phreddit could not connect",
@@ -32,9 +30,6 @@ export default function BootstrapScreen({ phase, error, onRetry }) {
           {!isError && <span className="bootstrap-spinner" aria-hidden="true" />}
           <h1 id="bootstrap-title">{content.title}</h1>
           <p>{error || content.description}</p>
-          {content.detail && !error && (
-            <p className="bootstrap-detail">{content.detail}</p>
-          )}
           {isError && (
             <button type="button" onClick={onRetry}>
               Retry connection
