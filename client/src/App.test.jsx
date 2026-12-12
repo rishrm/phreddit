@@ -32,7 +32,7 @@ describe("App bootstrap", () => {
     vi.useRealTimers();
   });
 
-  it("explains the delay when the session check takes longer than three seconds", async () => {
+  it("announces a slow connection and offers a retry after the session check times out", async () => {
     vi.useFakeTimers();
     api.me.mockImplementation(waitUntilAborted);
 
@@ -51,8 +51,16 @@ describe("App bootstrap", () => {
     });
 
     expect(
-      screen.getByRole("heading", { name: "Waking the demo server" })
+      screen.getByRole("heading", { name: "Still connecting" })
     ).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(57000);
+    });
+
+    expect(screen.getByRole("alert").textContent).toContain("The connection timed out after a minute.");
+    expect(screen.getByRole("button", { name: "Retry connection" })).toBeTruthy();
     view.unmount();
   });
 

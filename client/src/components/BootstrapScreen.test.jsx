@@ -14,13 +14,13 @@ describe("BootstrapScreen", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("explains an idle-server cold start", () => {
+  it("describes a slow connection without guessing its cause", () => {
     render(<BootstrapScreen phase="waking" onRetry={vi.fn()} />);
 
     expect(
-      screen.getByRole("heading", { name: "Waking the demo server" })
+      screen.getByRole("heading", { name: "Still connecting" })
     ).toBeTruthy();
-    expect(screen.getByText(/first request can take up to a minute/i)).toBeTruthy();
+    expect(screen.getByText(/taking longer than usual/i)).toBeTruthy();
   });
 
   it("shows a retry action when the connection fails", () => {
@@ -28,7 +28,7 @@ describe("BootstrapScreen", () => {
     render(
       <BootstrapScreen
         phase="error"
-        error="The demo server did not respond within a minute."
+        error="The connection timed out after a minute. Please try again."
         onRetry={onRetry}
       />
     );

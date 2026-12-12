@@ -48,7 +48,7 @@ The optimized design stores `commentCount` and `latestCommentAt` on each Post:
   deleted;
 - a bounded, idempotent startup backfill repairs documents created before the
   fields existed;
-- the benchmark/demo seeders maintain the same invariant;
+- the benchmark and sample data scripts populate both fields;
 - Active ordering uses the compound
   `{ latestCommentAt: -1, createdAt: -1, _id: -1 }` index.
 
