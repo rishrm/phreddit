@@ -77,7 +77,7 @@ router.post("/me/saved-posts/:postId", requireLogin, async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       req.currentUser._id,
       { $addToSet: { savedPosts: post._id } },
-      { new: true }
+      { returnDocument: "after" }
     ).select(SESSION_USER_FIELDS);
 
     return res.json({
@@ -94,7 +94,7 @@ router.delete("/me/saved-posts/:postId", requireLogin, async (req, res, next) =>
     const user = await User.findByIdAndUpdate(
       req.currentUser._id,
       { $pull: { savedPosts: req.params.postId } },
-      { new: true }
+      { returnDocument: "after" }
     ).select(SESSION_USER_FIELDS);
 
     return res.json({

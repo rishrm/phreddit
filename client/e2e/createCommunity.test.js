@@ -41,6 +41,10 @@ test("user can register, log in, and create a community", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: /all posts/i })).toBeVisible();
 
+  // Reloading clears React state and restores the account from the server session.
+  await page.reload();
+  await expect(page.getByRole("button", { name: displayName, exact: true })).toBeVisible();
+
   await page.getByRole("button", { name: /create community/i }).click();
 
   await expect(

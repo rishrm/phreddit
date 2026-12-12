@@ -158,7 +158,7 @@ router.post("/:id/resolve", requireLogin, requireAdmin, async (req, res, next) =
               resolutionNote
             }
           },
-          { new: true, ...sessionOptions(session) }
+          { returnDocument: "after", ...sessionOptions(session) }
         );
         if (!report) return null;
 

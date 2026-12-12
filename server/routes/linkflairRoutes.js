@@ -20,7 +20,7 @@ router.post("/", requireLogin, async (req, res, next) => {
     const linkFlair = await LinkFlair.findOneAndUpdate(
       { content },
       { $setOnInsert: { content } },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
     res.status(201).json({ linkFlair });
   } catch (error) {

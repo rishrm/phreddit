@@ -13,7 +13,7 @@ export async function applyVote(Model, docId, userId, voteType, { session = null
   const removed = await Model.findOneAndUpdate(
     { _id: docId, votedBy: { $elemMatch: { user: userId, voteType } } },
     { $pull: { votedBy: { user: userId } }, $inc: { [incField]: -1 } },
-    { new: true, ...(session ? { session } : {}) }
+    { returnDocument: "after", ...(session ? { session } : {}) }
   );
   if (removed) {
     return {
@@ -29,7 +29,7 @@ export async function applyVote(Model, docId, userId, voteType, { session = null
       $set: { "votedBy.$.voteType": voteType },
       $inc: { [incField]: 1, [decField]: -1 }
     },
-    { new: true, ...(session ? { session } : {}) }
+    { returnDocument: "after", ...(session ? { session } : {}) }
   );
   if (switched) {
     return {
@@ -42,7 +42,7 @@ export async function applyVote(Model, docId, userId, voteType, { session = null
   const added = await Model.findOneAndUpdate(
     { _id: docId, "votedBy.user": { $ne: userId } },
     { $push: { votedBy: { user: userId, voteType } }, $inc: { [incField]: 1 } },
-    { new: true, ...(session ? { session } : {}) }
+    { returnDocument: "after", ...(session ? { session } : {}) }
   );
   if (added) {
     return {

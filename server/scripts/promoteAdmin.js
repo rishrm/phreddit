@@ -20,7 +20,7 @@ async function main() {
   const user = await User.findOneAndUpdate(
     { email },
     { $set: { isAdmin: true }, $max: { reputation: 1000 } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!user) {
     throw new Error("No account exists with ADMIN_EMAIL. Register it first.");

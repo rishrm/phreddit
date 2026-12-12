@@ -204,7 +204,7 @@ router.post("/:id/vote", requireLogin, async (req, res, next) => {
         const updatedCommenter = await User.findByIdAndUpdate(
           currentComment.commentedBy,
           { $inc: { reputation: result.repDelta } },
-          { new: true, ...sessionOptions(session) }
+          { returnDocument: "after", ...sessionOptions(session) }
         );
         if (!updatedCommenter) throw new Error("Comment author no longer exists.");
         commenterReputation = updatedCommenter.reputation;
