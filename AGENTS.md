@@ -1,8 +1,8 @@
 # AGENTS.md — instructions for AI coding agents
 
 Phreddit is a community discussion app: `client/` (React 18 + Vite + react-router) and
-`server/` (Express 4 + Mongoose 8 + Socket.IO), session auth via
-express-session + connect-mongo. Node 20+.
+`server/` (Express 4 + Mongoose 9 + Socket.IO), session auth via
+express-session + connect-mongo. Use the latest Node 22 patch to match CI.
 
 ## Commands
 
@@ -69,7 +69,7 @@ also `npm run test:e2e`, and update the specs in `client/e2e/` if flows moved.
   (`server/middleware/auth.js`). Never widen this — it was a production auth
   bypass once already.
 - Regenerate the session on login. Registration intentionally returns to the
-  Welcome page without creating a session, matching the assignment flow.
+  Welcome page without signing the user in.
 - `User.passwordHash` is `select: false`. Only authentication may explicitly
   request it with `.select("+passwordHash")`; never return it from an API.
 - Keep the global API limiter and production trusted-origin guard mounted
@@ -85,9 +85,9 @@ also `npm run test:e2e`, and update the specs in `client/e2e/` if flows moved.
   transaction/session must be awaited serially; do not use `Promise.all` with
   the same session.
 - `server/init.js`, `bench/seed.js`, and `admin:promote` are guarded
-  destructive/privilege scripts. `init.js` accepts the assignment's third
-  password argument only for the default local `phreddit` database; remote or
-  custom databases still require environment secrets and exact confirmation.
+  destructive/privilege scripts. The default local `phreddit` database supports
+  the three-argument shorthand. Other databases require exact reset confirmation.
+  Remote databases also require environment secrets.
 - Administrator password recovery is CLI-only. Keep it restricted to an
   existing `isAdmin` account, require exact email confirmation, accept the new
   password only through `ADMIN_NEW_PASSWORD`, and invalidate stored sessions.
@@ -138,12 +138,10 @@ also `npm run test:e2e`, and update the specs in `client/e2e/` if flows moved.
 ## Style
 
 Describe Phreddit as a standalone application. Public documentation and repository
-descriptions should explain its features, architecture, and operation. Keep career
-positioning and interview talking points out of product documentation.
+descriptions should explain its features, architecture, and operation.
 
-`server/package.json` pins the transitive `qs` override to 6.16.0 for
-GHSA-x5fp-wj9c-mxmx and GHSA-4mjr-xmp4-gh2g. Remove the override only when the
-Express/body-parser/Supertest dependency graph resolves a patched version itself.
+The server provides the MongoDB driver for connect-mongo. Keep its version
+compatible with Mongoose so both libraries can use the same installed driver.
 
 ESM everywhere. 2-space indent, double quotes, semicolons (ESLint enforces).
 Keep server route handlers thin; shared logic goes in `server/utils/`.

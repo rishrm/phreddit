@@ -3,11 +3,9 @@
 [![CI](https://github.com/rishrm/phreddit/actions/workflows/ci.yml/badge.svg)](https://github.com/rishrm/phreddit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Phreddit is a community discussion app with threaded conversations, live updates, voting, saved posts, and moderation tools. Create communities, share posts, and find discussions through full-text search and flair filters.
+Phreddit is a forum for community discussions. Join a community, start a thread, or follow a conversation as replies and votes come in.
 
-Browse as a guest or create an account to post, comment, vote, and save discussions. Comments, votes, and post edits update live for everyone viewing a thread.
-
-**Open Phreddit:** [phreddit.vercel.app](https://phreddit.vercel.app)
+[Browse Phreddit](https://phreddit.vercel.app) as a guest or create an account to participate.
 
 ## Screenshots
 
@@ -17,28 +15,17 @@ Browse as a guest or create an account to post, comment, vote, and save discussi
 
 ## Features
 
-- Guest browsing plus registration, login, logout, and persisted sessions
-- Client-side routing with real URLs and deep links (`/posts/:id`, `/communities/:id`, `/users/:id`, `/search?q=...`)
-- Live post pages: comments, votes, and edits from other users appear in real time over Socket.IO
-- Stable cursor pagination and server-side sorting (Newest, Oldest, Active) with indexed, materialized comment activity and a Load More UI
-- Unified discovery across posts, comments, communities, public users, and link flairs using weighted MongoDB text indexes
-- Toggleable voting: vote, unvote, or switch votes with atomic database updates; no self-voting; reputation deltas reverse correctly
-- Arbitrary-depth threaded comments assembled from one indexed query (with a 5,000-comment response guard), plus Newest/Top sorting
-- Markdown post and comment bodies, sanitized with DOMPurify before rendering
-- Public user profiles showing display name, reputation, and recent activity (no private data)
-- Saved posts/bookmarks with a dedicated profile tab
-- Post reporting with duplicate-report protection, an admin queue, optional resolution notes, and filterable resolution history that preserves evidence after deletion
-- Admin user list, viewing another user's profile, and cascade user deletion behind an accessible confirm dialog
-- Cascade deletion for communities, posts, comments, replies, and user-owned content
-- Session hardening: session ID regeneration, constant-work invalid-login verification, on-demand guest CSRF sessions, trusted-origin checks, Helmet headers, CORS allowlist, and bounded global/auth rate limiting
-- Private no-store API delivery, validated request correlation IDs, and a database-aware health check for deployment diagnostics
-- Responsive layout, keyboard-visible focus states, lazy route loading, a render recovery boundary, loading/empty/error states, and distinct success/error toasts
-- Unit (server + client), integration, and Playwright e2e tests in GitHub Actions, plus repository-level CodeQL analysis
+- **Find a discussion.** Search posts, replies, communities, people and flairs. Sort posts by date or choose Active to see threads with recent replies. Communities you join appear first in your feed.
+- **Follow a thread.** Write posts and nested replies in Markdown. Sort comments by score or date. New comments, edits and votes appear without a refresh.
+- **Save and vote.** Bookmark posts in your profile. Once you have 50 reputation, you can vote on other people's posts and comments, switch your vote or undo it.
+- **Manage a community.** Create a community, share direct links to discussions and report posts for review. Administrators can review reports, record decisions, remove content and manage accounts.
+
+See the [API reference](docs/API.md), [architecture notes](#architecture-notes), [performance measurements](docs/PERFORMANCE.md) and [security policy](SECURITY.md).
 
 ## Tech Stack
 
 - **Client:** React 18, Vite, react-router-dom, socket.io-client, Lucide, marked + DOMPurify, Vitest + React Testing Library, Playwright
-- **Server:** Node.js, Express 4, Socket.IO, Mongoose 8, express-session + connect-mongo, express-rate-limit, bcrypt, helmet
+- **Server:** Node.js, Express 4, Socket.IO, Mongoose 9, express-session + connect-mongo 6, express-rate-limit, bcrypt, helmet
 - **Database:** MongoDB (text indexes for search, compound indexes for listings)
 
 ## Project Structure
@@ -70,7 +57,7 @@ phreddit/
 
 ## Setup
 
-Requirements: Node.js 20+ and a local MongoDB (or Atlas connection string).
+Use the latest patch of Node.js 22 to match CI and the client test dependencies. Run MongoDB locally or configure an Atlas database.
 
 ```bash
 # 1) Install dependencies
@@ -79,17 +66,10 @@ npm run install:all
 # 2) Configure the server
 cp server/.env.example server/.env   # edit values as needed
 
-# 3) (Optional) seed sample data into the named database (destructive)
-ADMIN_PASSWORD='AdminPass123!' DEMO_PASSWORD='DemoPass123!' \
-CONFIRM_DATABASE_RESET=phreddit node server/init.js admin@example.com adminuser
-
-# Local shorthand for the default phreddit database only
-node server/init.js admin@example.com adminuser 'AdminPass123!'
-
-# 4) Run the API (http://localhost:8000)
+# 3) Run the API (http://localhost:8000)
 npm --prefix server run dev
 
-# 5) Run the client (http://localhost:5173) in another terminal
+# 4) Run the client (http://127.0.0.1:5173) in another terminal
 npm --prefix client run dev
 ```
 
@@ -97,7 +77,14 @@ The Vite dev server proxies both `/api` and the `/socket.io` WebSocket to the AP
 
 ## Sample Accounts
 
-The optional seed command creates one administrator plus three sample users. Remote/custom-database seeds require environment secrets and explicit reset confirmation; the three-argument shorthand is accepted only for the default local `phreddit` database. Passwords are never printed.
+**Optional. The seed deletes existing forum data in the selected database.** Run it only against a disposable database. It creates one administrator and three sample users.
+
+Set `ADMIN_PASSWORD` and `DEMO_PASSWORD` in your shell. The following command targets the default local database explicitly.
+
+```bash
+MONGO_URI=mongodb://127.0.0.1:27017/phreddit \
+CONFIRM_DATABASE_RESET=phreddit node server/init.js admin@example.com adminuser
+```
 
 | Role | Email | Password |
 |---|---|---|
@@ -106,7 +93,7 @@ The optional seed command creates one administrator plus three sample users. Rem
 | User | `jamie@example.com` | `DEMO_PASSWORD` |
 | User | `taylor@example.com` | `DEMO_PASSWORD` |
 
-`server/init.js` erases the selected database. It requires `CONFIRM_DATABASE_RESET` to exactly match the database name except in the default-local shorthand shown above.
+For any other database, set `MONGO_URI` in the environment and set `CONFIRM_DATABASE_RESET` to the exact database name. The default local `phreddit` database also accepts the shorthand `node server/init.js <email> <display-name> <password>` without reset confirmation. Remote databases require both password variables.
 
 ## Environment Variables
 
@@ -158,13 +145,13 @@ Server extras: `npm --prefix server run admin:promote` (explicit administrator p
 | Suite | Command | Needs MongoDB | CI job |
 |---|---|---|---|
 | Server unit (36 node:test tests) | `npm --prefix server run test:unit` | No | lint-and-unit |
-| Client unit (40 Vitest + RTL tests) | `npm --prefix client run test:unit` | No | lint-and-unit |
+| Client unit (42 Vitest + RTL tests) | `npm --prefix client run test:unit` | No | lint-and-unit |
 | Server integration (36 supertest tests, disposable DB per data suite) | `npm run test:int` | Yes | integration |
 | End-to-end (5 Playwright browser flows) | `npm run test:e2e` | Yes | e2e |
 
-The current matrix contains 117 automated tests: 36 server unit, 36 server integration, 40 client unit, and 5 Playwright flows. Integration tests spin up Express in-process against throwaway databases and run in CI against a MongoDB replica set with transactions forced. Regression coverage includes session-bound CSRF enforcement, guest session avoidance, administrator recovery/session invalidation, DB-aware health, cross-entity discovery privacy, materialized Active-sort metadata and legacy backfills, context-bound cursor traversal under concurrent inserts, membership-aware ordering, concurrent form initialization/typing, private vote serialization, authoritative cascade deletion, moderation history/claim races, and vote/reputation lifecycles. Playwright runs with CSRF enforcement enabled and covers cursor-backed Load More during a concurrent insert, desktop creation/profile/voting/discovery, a two-browser realtime check, and mobile keyboard/overflow behavior.
+Each integration suite that uses MongoDB gets a disposable database. CI runs MongoDB as a replica set so the tests exercise transactions. The client suite covers Markdown sanitization, image privacy, keyboard navigation and feed updates.
 
-Contributing with an AI coding agent? Repo commands and invariants live in [AGENTS.md](AGENTS.md).
+Before the first browser run, install Chromium with `npx --prefix client playwright install chromium`. Playwright starts both servers and checks login across reloads, voting, live replies in two browsers, pagination during a new post and mobile navigation. CI fails if a test needs a retry to pass.
 
 ## Benchmarks
 
@@ -195,7 +182,7 @@ The client and API deploy separately.
 1. Push this repo to GitHub, then in Render choose **New → Blueprint** and select the repo (`render.yaml` configures the service).
 2. Set `MONGO_URI` to the Atlas string and `CLIENT_ORIGIN` to your exact Vercel production URL. The blueprint sets HTTPS cookies, proxy trust, session lifetime, and the API rate limit. Unsafe production requests require both a session-bound CSRF token and a matching `Origin`.
 3. Verify `https://<api>.onrender.com/api/health` returns `{ "ok": true }`. Register the production owner through the app, then promote it explicitly with `MONGO_URI=<atlas-uri> ADMIN_EMAIL=<email> CONFIRM_ADMIN_PROMOTION=<email> npm --prefix server run admin:promote`. Set the same `ADMIN_EMAIL` in Render and redeploy; startup verifies it but never changes privileges.
-4. To replace an empty database with sample data, run the guarded seed command from Setup with `MONGO_URI` pointed at Atlas and `CONFIRM_DATABASE_RESET` set to the Atlas database name. It intentionally erases that database first.
+4. For a disposable Atlas database, see [Sample Accounts](#sample-accounts). Seeding deletes existing forum data, including administrator accounts.
 
 **Administrator password recovery:**
 

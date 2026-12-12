@@ -431,7 +431,7 @@ router.post("/:id/view", async (req, res, next) => {
     const post = await Post.findByIdAndUpdate(
       req.params.id,
       { $inc: { views: 1 } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!post) {
       return res.status(404).json({ error: "Post not found." });
@@ -472,7 +472,7 @@ router.post("/", requireLogin, async (req, res, next) => {
           { $setOnInsert: { content: newFlair } },
           {
             upsert: true,
-            new: true,
+            returnDocument: "after",
             setDefaultsOnInsert: true,
             ...sessionOptions(session)
           }
@@ -637,7 +637,7 @@ router.post("/:id/vote", requireLogin, async (req, res, next) => {
         const updatedPoster = await User.findByIdAndUpdate(
           currentPost.postedBy,
           { $inc: { reputation: result.repDelta } },
-          { new: true, ...sessionOptions(session) }
+          { returnDocument: "after", ...sessionOptions(session) }
         );
         if (!updatedPoster) throw new Error("Post author no longer exists.");
         posterReputation = updatedPoster.reputation;
